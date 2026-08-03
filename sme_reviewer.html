@@ -1,0 +1,3443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SME Contract Review Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Root Variables & Color Tokens */
+        :root {
+            --bg-main: #0b0f19;
+            --bg-sidebar: #111827;
+            --bg-card: rgba(30, 41, 59, 0.45);
+            --bg-card-hover: rgba(30, 41, 59, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-color-focus: rgba(99, 102, 241, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --color-primary: #6366f1; /* Indigo */
+            --color-primary-hover: #4f46e5;
+            --color-success: #10b981; /* Emerald */
+            --color-warning: #f59e0b; /* Amber */
+            --color-danger: #ef4444;  /* Rose */
+            --color-info: #3b82f6;    /* Blue */
+
+            --font-sans: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 16px;
+            --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --glass-blur: blur(12px);
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* App Container Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+            color: var(--color-primary);
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--color-primary);
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 500;
+            transition: var(--transition-smooth);
+        }
+
+        .menu-item i {
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--text-primary);
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .menu-item.active {
+            background-color: var(--color-primary);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .menu-item.active i {
+            color: #fff;
+        }
+
+        .badge {
+            margin-left: auto;
+            background-color: var(--color-danger);
+            color: #fff;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .user-info-min {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-info-min i {
+            font-size: 2.25rem;
+            color: var(--text-muted);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Wrapper */
+        .main-content {
+            margin-left: 280px;
+            flex-grow: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 3rem;
+        }
+
+        /* Topbar Header */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+        }
+
+        .page-title-area h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-title-area .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .logged-user {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .logged-user i {
+            color: var(--color-primary);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--color-danger);
+            color: var(--color-danger);
+            padding: 0.5rem 1.25rem;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            transition: var(--transition-smooth);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--color-danger);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Card Common styling */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            backdrop-filter: var(--glass-blur);
+            box-shadow: var(--card-shadow);
+        }
+
+        /* Search Bar styling */
+        .search-section {
+            margin-bottom: 2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .search-bar-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-icon {
+            color: var(--text-muted);
+            font-size: 1.25rem;
+        }
+
+        .search-bar-wrapper input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: var(--font-sans);
+            outline: none;
+        }
+
+        .search-bar-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: var(--font-sans);
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-primary-hover);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .btn-success {
+            background-color: var(--color-success);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background-color: #0d9488;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background-color: var(--color-danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* Advanced Filters Expanded */
+        .advanced-filters {
+            display: none;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
+            align-items: flex-end;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .advanced-filters.open {
+            display: grid;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select, .filter-group input[type="date"] {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.6rem;
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-group select:focus, .filter-group input[type="date"]:focus {
+            border-color: var(--color-primary);
+        }
+
+        .reset-btn {
+            height: 38px;
+        }
+
+        /* Pages Control */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Dashboard Grid System */
+        .dashboard-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .grid-row-header {
+            margin-top: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .grid-row-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .grid-row-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* Stat Cards & Hover Charts */
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            background-color: var(--bg-card-hover);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-card.hover-static {
+            cursor: default;
+        }
+
+        .card-content h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 30px;
+        }
+
+        .stat-trend.positive {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+        }
+
+        .stat-trend.negative {
+            background-color: rgba(244, 63, 94, 0.1);
+            color: var(--color-danger);
+        }
+
+        .stat-trend.warning {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+        }
+
+        .double-stat {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .double-stat .divider {
+            width: 1px;
+            height: 40px;
+            background-color: var(--border-color);
+        }
+
+        .sub-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .sub-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sub-value.warning {
+            color: var(--color-warning);
+        }
+
+        /* Floating Chart Popover on Hover */
+        .card-chart-hover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .stat-card:hover .card-chart-hover {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Animated Pie Chart Rendering */
+        .pie-chart-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .pie-chart-svg {
+            width: 110px;
+            height: 110px;
+            transform: rotate(-90deg);
+        }
+
+        .pie-chart-svg circle {
+            fill: transparent;
+            stroke-width: 14;
+            transition: stroke-dasharray 1s ease-out;
+        }
+
+        /* Pie Chart Circle stroke calculations */
+        /* Stroke array is always 251.2 (2 * pi * r = 2 * 3.14159 * 40 = 251.3) */
+        .circle-bg {
+            stroke: rgba(255, 255, 255, 0.05);
+        }
+
+        .circle-segment {
+            stroke-dasharray: 251.3;
+        }
+
+        .legend {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .legend-color {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .color-simple { background-color: var(--color-success); }
+        .color-medium { background-color: var(--color-warning); }
+        .color-complex { background-color: var(--color-danger); }
+
+        /* Quick Insights Page specific row */
+        .insights-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        #review-page .insights-row {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        #analytics-page .insights-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        #analytics-page .insights-row-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-subtext {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+        }
+
+        /* Tables Section Styling */
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-card .card-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .table-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: rgba(15, 23, 42, 0.3);
+            padding: 1rem 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        .data-table th:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .data-table th i {
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+
+        .data-table td {
+            padding: 1.2rem 2rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+        }
+
+        .data-table tr {
+            cursor: pointer;
+        }
+
+        .data-table tr:hover td {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges for status, priority, complexity */
+        .c-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .c-badge-simple {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+        }
+
+        .c-badge-medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--color-warning);
+        }
+
+        .c-badge-complex {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--color-danger);
+        }
+
+        .p-badge-high {
+            color: var(--color-danger);
+            font-weight: 700;
+        }
+
+        .p-badge-medium {
+            color: var(--color-warning);
+        }
+
+        .p-badge-low {
+            color: var(--text-muted);
+        }
+
+        /* Details Panel Overlay & Popups */
+        .details-panel-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: flex;
+            justify-content: flex-end;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .details-panel-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .details-panel {
+            width: 85vw;
+            max-width: 1300px;
+            height: 100%;
+            background-color: var(--bg-sidebar);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.8);
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .details-panel-overlay.open .details-panel {
+            transform: translateX(0);
+        }
+
+        .details-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .details-panel-title-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .badge-outline {
+            border: 1px solid var(--border-color-focus);
+            color: var(--color-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .close-panel-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-panel-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .details-panel-body {
+            flex-grow: 1;
+            display: flex;
+            overflow: hidden;
+            padding: 1.5rem 2.5rem;
+            gap: 2rem;
+        }
+
+        /* Simulated PDF Viewer Column */
+        .pdf-container {
+            flex: 1.2;
+            background-color: #0b0f19;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .pdf-toolbar {
+            background-color: #1e293b;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pdf-page-indicator {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .pdf-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.35rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: var(--transition-smooth);
+        }
+
+        .pdf-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .pdf-render-canvas {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 2.5rem;
+            background-color: #334155; /* Neutral dark pdf viewer backdrop */
+            display: flex;
+            justify-content: center;
+        }
+
+        .simulated-pdf-page {
+            width: 100%;
+            max-width: 650px;
+            min-height: 800px;
+            background-color: #ffffff;
+            color: #1e293b;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            padding: 3rem;
+            font-family: 'Georgia', serif;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-header {
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pdf-header h3 {
+            font-family: var(--font-sans);
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #0f172a;
+        }
+
+        .pdf-meta {
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .pdf-body p {
+            margin-bottom: 1.25rem;
+        }
+
+        .highlighted-pdf-block {
+            background-color: #f8fafc;
+            border-left: 4px solid var(--color-primary);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            font-family: var(--font-sans);
+        }
+
+        .pdf-content-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .pdf-content-table th, .pdf-content-table td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .pdf-content-table th {
+            background-color: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        .pdf-footer {
+            margin-top: auto;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 0.75rem;
+            font-family: var(--font-sans);
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* Right Sidebar details panel */
+        .review-sidebar {
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .review-section-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            min-height: 100%;
+        }
+
+        .review-section-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .section-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .section-divider {
+            border: 0;
+            height: 1px;
+            background-color: var(--border-color);
+        }
+
+        .flagged-items-list, .completed-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .flagged-item {
+            background-color: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .flagged-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .flagged-item-desc {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .flagged-item-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .flagged-action-btn {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 0.4rem;
+            font-family: var(--font-sans);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .flagged-action-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .flagged-action-btn.active-accept {
+            background-color: var(--color-success);
+            color: #fff;
+            border-color: var(--color-success);
+        }
+
+        .flagged-action-btn.active-reject {
+            background-color: var(--color-danger);
+            color: #fff;
+            border-color: var(--color-danger);
+        }
+
+        .sme-remarks-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sme-remarks-section label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .sme-remarks-section textarea {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            resize: vertical;
+            min-height: 100px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .sme-remarks-section textarea:focus {
+            border-color: var(--color-primary);
+        }
+
+        .decision-bar {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .decision-bar button {
+            flex: 1;
+            justify-content: center;
+        }
+
+        /* Completed Contract Record View details */
+        .audit-badge-complete {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--color-success);
+            border: 1px solid var(--color-success);
+            padding: 0.75rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .completion-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .detail-row span {
+            color: var(--text-secondary);
+        }
+
+        .text-success {
+            color: var(--color-success) !important;
+        }
+
+        .text-danger {
+            color: var(--color-danger) !important;
+        }
+
+        .remarks-box {
+            background-color: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Details Popup/Tooltip for Interactive details */
+        .details-popup {
+            background-color: rgba(30, 41, 59, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            min-width: 160px;
+            z-index: 20;
+            text-align: left;
+        }
+
+        .details-popup h4 {
+            color: var(--text-primary);
+            margin-bottom: 0.35rem;
+        }
+
+        .details-popup-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.2rem;
+        }
+
+        /* Empty table rows */
+        .empty-table-row {
+            padding: 2rem !important;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Helper Class */
+        .hide {
+            display: none !important;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 1.5rem;
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+            .grid-row-cards, .insights-row, #analytics-page .insights-row-2, #analytics-page .insights-row-4 {
+                grid-template-columns: 1fr;
+            }
+            .details-panel {
+                width: 100vw;
+            }
+            .details-panel-body {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .pdf-container {
+                min-height: 450px;
+            }
+        }
+
+        /* ===== XpertBot Floating Chatbot ===== */
+        .xpertbot-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.4);
+            z-index: 9999;
+            transition: var(--transition-smooth);
+        }
+        .xpertbot-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.6);
+        }
+        .xpertbot-toggle i {
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        .xpertbot-toggle.active i::before {
+            content: "\f00d";
+        }
+
+        .xpertbot-window {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            width: 380px;
+            height: 520px;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            z-index: 9998;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+        .xpertbot-window.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+        }
+
+        .xpertbot-header {
+            padding: 1rem 1.25rem;
+            background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .xpertbot-header .bot-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .xpertbot-header .bot-avatar i {
+            color: #fff;
+            font-size: 1rem;
+        }
+        .xpertbot-header .bot-info h4 {
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .xpertbot-header .bot-info span {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.75rem;
+        }
+
+        .xpertbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .xpertbot-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .xpertbot-messages::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 4px;
+        }
+
+        .chat-msg {
+            max-width: 85%;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            animation: msgFadeIn 0.3s ease;
+        }
+        @keyframes msgFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-msg.bot {
+            align-self: flex-start;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+        .chat-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .xpertbot-suggestions {
+            padding: 0.5rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .xpertbot-suggestions button {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.75rem;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-family: var(--font-sans);
+        }
+        .xpertbot-suggestions button:hover {
+            background: var(--color-primary);
+            color: #fff;
+            border-color: var(--color-primary);
+        }
+
+        .xpertbot-input {
+            display: flex;
+            padding: 0.75rem 1rem;
+            border-top: 1px solid var(--border-color);
+            gap: 0.5rem;
+        }
+        .xpertbot-input input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .xpertbot-input input:focus {
+            border-color: var(--border-color-focus);
+        }
+        .xpertbot-input input::placeholder {
+            color: var(--text-muted);
+        }
+        .xpertbot-input button {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: var(--color-primary);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+        .xpertbot-input button:hover {
+            background: var(--color-primary-hover);
+        }
+        .xpertbot-input button i {
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 0.7rem 1rem;
+            align-self: flex-start;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border-bottom-left-radius: 4px;
+        }
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-file-shield logo-icon"></i>
+                <span class="logo-text">SME<span>Contracts</span></span>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-page="dashboard-page">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-page="review-page">
+                    <i class="fa-solid fa-file-signature"></i>
+                    <span>Review Contracts</span>
+                    <span class="badge" id="pending-badge">0</span>
+                </a>
+                <a href="#" class="menu-item" data-page="completed-page">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Completed Contracts</span>
+                </a>
+                <a href="#" class="menu-item" data-page="analytics-page">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info-min">
+                    <i class="fa-solid fa-circle-user"></i>
+                    <div class="user-details">
+                        <p class="user-role">Subject Matter Expert</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Topbar Header -->
+            <header class="topbar">
+                <div class="page-title-area">
+                    <h1 id="welcome-message">Good Morning, Arthur</h1>
+                    <p class="subtitle">Here is your medical contract review overview</p>
+                </div>
+                <div class="topbar-right">
+                    <div class="logged-user">
+                        <i class="fa-solid fa-user-gear"></i>
+                        <span id="user-email">arthur.dent@medicalcode-sme.com</span>
+                    </div>
+                    <button class="logout-btn" id="logout-btn">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <div class="page-container">
+                
+                <!-- 1. Dashboard Page -->
+                <section id="dashboard-page" class="page active">
+                    <!-- Search Bar Section -->
+                    <div class="search-section card">
+                        <div class="search-bar-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="dashboard-search-input" placeholder="Search pending and completed contracts (click for advanced filters)...">
+                            <button class="btn btn-primary" id="dashboard-search-btn">Search</button>
+                        </div>
+                        <div class="advanced-filters" id="dashboard-advanced-filters">
+                            <div class="filter-group">
+                                <label for="dash-filter-status">Status</label>
+                                <select id="dash-filter-status">
+                                    <option value="all">All Statuses</option>
+                                    <option value="Pending">Pending</option>
+                                    <option value="Completed">Completed</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="dash-filter-complexity">Complexity</label>
+                                <select id="dash-filter-complexity">
+                                    <option value="all">All Complexities</option>
+                                    <option value="Simple">Simple</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Complex">Complex</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="dash-filter-priority">Priority</label>
+                                <select id="dash-filter-priority">
+                                    <option value="all">All Priorities</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="dash-filter-date">Due Date Before</label>
+                                <input type="date" id="dash-filter-date">
+                            </div>
+                            <button class="btn btn-secondary btn-sm reset-btn" id="dash-reset-filters">Reset Filters</button>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Grid: Rows of 2 Columns -->
+                    <div class="dashboard-grid">
+                        
+                        <!-- Row 1: Pending Contracts -->
+                        <div class="grid-row-header">
+                            <h2>Pending Review</h2>
+                        </div>
+                        <div class="grid-row-cards">
+                            <div class="stat-card" data-chart="pending-count">
+                                <div class="card-content">
+                                    <h3>Pending Contracts</h3>
+                                    <p class="stat-value" id="dashboard-pending-count">0</p>
+                                    <span class="stat-trend negative"><i class="fa-solid fa-clock"></i> Requires attention</span>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                            <div class="stat-card" data-chart="pending-time">
+                                <div class="card-content">
+                                    <h3>Estimated Required Time</h3>
+                                    <p class="stat-value" id="dashboard-pending-time">0 hrs</p>
+                                    <span class="stat-trend warning"><i class="fa-solid fa-hourglass-half"></i> Based on complexity</span>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Completed Contracts -->
+                        <div class="grid-row-header">
+                            <h2>Completed Work</h2>
+                        </div>
+                        <div class="grid-row-cards">
+                            <div class="stat-card" data-chart="completed-count">
+                                <div class="card-content">
+                                    <h3>Completed Contracts</h3>
+                                    <p class="stat-value" id="dashboard-completed-count">0</p>
+                                    <span class="stat-trend positive"><i class="fa-solid fa-circle-check"></i> Archival files</span>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                            <div class="stat-card" data-chart="completed-time">
+                                <div class="card-content">
+                                    <h3>Average Handling Time</h3>
+                                    <p class="stat-value" id="dashboard-completed-time">0 hrs</p>
+                                    <span class="stat-trend positive"><i class="fa-solid fa-stopwatch"></i> Per completed audit</span>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Analytics -->
+                        <div class="grid-row-header">
+                            <h2>Analytics & Coding Accuracy</h2>
+                        </div>
+                        <div class="grid-row-cards analytics-grid">
+                            <div class="stat-card" data-chart="codes-volume">
+                                <div class="card-content">
+                                    <h3>Medical Codes Review</h3>
+                                    <div class="double-stat">
+                                        <div>
+                                            <span class="sub-label">Reviewed</span>
+                                            <p class="sub-value" id="dash-codes-reviewed">0</p>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div>
+                                            <span class="sub-label">Altered</span>
+                                            <p class="sub-value warning" id="dash-codes-altered">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                            <div class="stat-card" data-chart="clauses-reviewed">
+                                <div class="card-content">
+                                    <h3>Total Clauses Reviewed</h3>
+                                    <div class="double-stat">
+                                        <div>
+                                            <span class="sub-label">Reviewed</span>
+                                            <p class="sub-value" id="dash-clauses-reviewed">0</p>
+                                        </div>
+                                        <div class="divider"></div>
+                                        <div>
+                                            <span class="sub-label">Flagged</span>
+                                            <p class="sub-value warning" id="dash-clauses-flagged">0</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-chart-hover">
+                                    <!-- Rendered dynamically on hover -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- 2. Review Contracts Page -->
+                <section id="review-page" class="page">
+                    <!-- Search Bar Section -->
+                    <div class="search-section card">
+                        <div class="search-bar-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="review-search-input" placeholder="Search pending contracts...">
+                            <button class="btn btn-primary" id="review-search-btn">Search</button>
+                        </div>
+                        <div class="advanced-filters" id="review-advanced-filters">
+                            <div class="filter-group">
+                                <label for="rev-filter-complexity">Complexity</label>
+                                <select id="rev-filter-complexity">
+                                    <option value="all">All Complexities</option>
+                                    <option value="Simple">Simple</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Complex">Complex</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="rev-filter-priority">Priority</label>
+                                <select id="rev-filter-priority">
+                                    <option value="all">All Priorities</option>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="rev-filter-date">Due Date Before</label>
+                                <input type="date" id="rev-filter-date">
+                            </div>
+                            <button class="btn btn-secondary btn-sm reset-btn" id="rev-reset-filters">Reset Filters</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights Row -->
+                    <div class="insights-row">
+                        <div class="stat-card hover-static" data-chart="review-complexity">
+                            <div class="card-content">
+                                <h3>Pending by Complexity</h3>
+                                <p class="stat-value" id="review-complexity-stat">0</p>
+                                <span class="stat-subtext">Hover to view ratio chart</span>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                        <div class="stat-card hover-static" data-chart="pending-value">
+                            <div class="card-content">
+                                <h3>Contract Values (Pending)</h3>
+                                <p class="stat-value" id="review-pending-value">$0</p>
+                                <span class="stat-trend warning"><i class="fa-solid fa-sack-dollar"></i> Cumulative pipeline</span>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                        <div class="stat-card hover-static" data-chart="review-time">
+                            <div class="card-content">
+                                <h3>Average Review Time</h3>
+                                <p class="stat-value" id="review-time-stat">2.4 hrs</p>
+                                <span class="stat-subtext">Hover to view SLA chart</span>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pending Contracts Table -->
+                    <div class="table-card card">
+                        <div class="card-header">
+                            <h2>Contracts Awaiting Review</h2>
+                            <div class="table-actions">
+                                <span class="table-count" id="pending-table-count">Showing 0 contracts</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="pending-table">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="sl">Sl No <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="name">Contract Name <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="complexity">Complexity <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="dueDate">Due Date <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="priority">Priority <i class="fa-solid fa-sort"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pending-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Completed Contracts Page -->
+                <section id="completed-page" class="page">
+                    <!-- Search Bar Section -->
+                    <div class="search-section card">
+                        <div class="search-bar-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                            <input type="text" id="completed-search-input" placeholder="Search completed contracts...">
+                            <button class="btn btn-primary" id="completed-search-btn">Search</button>
+                        </div>
+                        <div class="advanced-filters" id="completed-advanced-filters">
+                            <div class="filter-group">
+                                <label for="comp-filter-complexity">Complexity</label>
+                                <select id="comp-filter-complexity">
+                                    <option value="all">All Complexities</option>
+                                    <option value="Simple">Simple</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Complex">Complex</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="comp-filter-date">Completed Before</label>
+                                <input type="date" id="comp-filter-date">
+                            </div>
+                            <button class="btn btn-secondary btn-sm reset-btn" id="comp-reset-filters">Reset Filters</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights Row -->
+                    <div class="insights-row">
+                        <div class="stat-card hover-static" data-chart="completed-complexity">
+                            <div class="card-content">
+                                <h3>Completed by Complexity</h3>
+                                <p class="stat-value" id="completed-complexity-stat">0</p>
+                                <span class="stat-subtext">Hover to view ratio chart</span>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                        <div class="stat-card hover-static" data-chart="completed-time">
+                            <div class="card-content">
+                                <h3>Average Time Taken</h3>
+                                <p class="stat-value" id="completed-time-stat">1.8 hrs</p>
+                                <span class="stat-subtext">Hover to view turnaround chart</span>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                    </div>
+
+                    <!-- Completed Contracts Table -->
+                    <div class="table-card card">
+                        <div class="card-header">
+                            <h2>Archived & Completed Audits</h2>
+                            <div class="table-actions">
+                                <span class="table-count" id="completed-table-count">Showing 0 contracts</span>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="completed-table">
+                                <thead>
+                                    <tr>
+                                        <th data-sort="sl">Sl No <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="name">Contract Name <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="complexity">Complexity <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="dueDate">Due Date <i class="fa-solid fa-sort"></i></th>
+                                        <th data-sort="completedDate">Completed On <i class="fa-solid fa-sort"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="completed-table-body">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Analytics Page -->
+                <section id="analytics-page" class="page">
+                    <!-- Quick Insights Row 1 (Original Analytics from Dashboard) -->
+                    <div class="insights-row-2">
+                        <div class="stat-card hover-static" data-chart="codes-volume">
+                            <div class="card-content">
+                                <h3>Medical Codes Review</h3>
+                                <div class="double-stat">
+                                    <div>
+                                        <span class="sub-label">Reviewed</span>
+                                        <p class="sub-value" id="analytics-codes-reviewed">0</p>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div>
+                                        <span class="sub-label">Altered</span>
+                                        <p class="sub-value warning" id="analytics-codes-altered">0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                        <div class="stat-card hover-static" data-chart="clauses-reviewed">
+                            <div class="card-content">
+                                <h3>Total Clauses Reviewed</h3>
+                                <div class="double-stat">
+                                    <div>
+                                        <span class="sub-label">Reviewed</span>
+                                        <p class="sub-value" id="analytics-clauses-reviewed">0</p>
+                                    </div>
+                                    <div class="divider"></div>
+                                    <div>
+                                        <span class="sub-label">Flagged</span>
+                                        <p class="sub-value warning" id="analytics-clauses-flagged">0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-chart-hover"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Insights Row 2 (New Performance Analytics Cards) -->
+                    <div class="insights-row-4">
+                        <div class="stat-card hover-static">
+                            <div class="card-content">
+                                <h3>Audit Accuracy Rate</h3>
+                                <p class="stat-value" id="analytics-accuracy-rate">85.4%</p>
+                                <span class="stat-trend positive"><i class="fa-solid fa-check-double"></i> Standards compliant</span>
+                            </div>
+                        </div>
+                        <div class="stat-card hover-static">
+                            <div class="card-content">
+                                <h3>Avg Corrections Value</h3>
+                                <p class="stat-value" id="analytics-avg-correction">$4,250</p>
+                                <span class="stat-trend warning"><i class="fa-solid fa-arrows-spin"></i> Per altered code</span>
+                            </div>
+                        </div>
+                        <div class="stat-card hover-static">
+                            <div class="card-content">
+                                <h3>SLA Compliance Rate</h3>
+                                <p class="stat-value" id="analytics-sla-compliance">94.1%</p>
+                                <span class="stat-trend positive"><i class="fa-solid fa-bolt"></i> Speed target met</span>
+                            </div>
+                        </div>
+                        <div class="stat-card hover-static">
+                            <div class="card-content">
+                                <h3>Audit Impact Yield</h3>
+                                <p class="stat-value" id="analytics-audit-yield">14.8%</p>
+                                <span class="stat-trend positive"><i class="fa-solid fa-chart-line"></i> Coding recovery ROI</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Details View Overlay Pane -->
+    <div class="details-panel-overlay" id="details-panel-overlay">
+        <div class="details-panel">
+            <header class="details-panel-header">
+                <div class="details-panel-title-area">
+                    <span class="badge badge-outline" id="details-contract-id">CTR-101</span>
+                    <h2 id="details-contract-title">Contract Title Name</h2>
+                </div>
+                <button class="close-panel-btn" id="close-panel-btn">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </header>
+            
+            <div class="details-panel-body">
+                <!-- PDF Renderer Container (Left column) -->
+                <div class="pdf-container">
+                    <div class="pdf-toolbar">
+                        <span class="pdf-page-indicator"><i class="fa-solid fa-file-pdf"></i> Page 1 of 4</span>
+                        <div class="pdf-actions">
+                            <button class="pdf-btn" title="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                            <button class="pdf-btn" title="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                            <button class="pdf-btn" title="Download"><i class="fa-solid fa-download"></i></button>
+                        </div>
+                    </div>
+                    <div class="pdf-render-canvas" id="pdf-canvas">
+                        <!-- Simulated Medical Contract Document -->
+                    </div>
+                </div>
+
+                <!-- Analyst inputs & SME review section (Right column) -->
+                <div class="review-sidebar">
+                    <!-- If pending contract -->
+                    <div id="pending-actions-section" class="review-section-card">
+                        <h3>Analyst Flags & Submissions</h3>
+                        <p class="section-desc">The auditing analyst has flagged the following coding items for your final SME review.</p>
+                        
+                        <div class="flagged-items-list" id="flagged-items-container">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <div class="sme-remarks-section">
+                            <label for="sme-remarks-input">SME Audit Review Remarks</label>
+                            <textarea id="sme-remarks-input" placeholder="Enter clinical reasons or comments regarding code alignment..."></textarea>
+                        </div>
+
+                        <div class="decision-bar">
+                            <button class="btn btn-danger" id="btn-reject-contract">
+                                <i class="fa-solid fa-circle-xmark"></i> Reject & Return
+                            </button>
+                            <button class="btn btn-success" id="btn-approve-contract">
+                                <i class="fa-solid fa-circle-check"></i> Approve Audit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- If completed contract -->
+                    <div id="completed-view-section" class="review-section-card hide">
+                        <h3>Completed SME Audit Record</h3>
+                        <div class="audit-badge-complete">
+                            <i class="fa-solid fa-circle-check"></i> Audit Completed
+                        </div>
+                        <div class="completion-details">
+                            <div class="detail-row">
+                                <span>Completed On:</span>
+                                <strong id="details-completed-date">2026-08-01</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span>Decision:</span>
+                                <strong id="details-sme-decision" class="text-success">Approved</strong>
+                            </div>
+                        </div>
+                        <hr class="section-divider">
+                        <h4>SME Audit Remarks</h4>
+                        <div class="remarks-box" id="details-sme-remarks-view">
+                            No remarks recorded.
+                        </div>
+                        <hr class="section-divider">
+                        <h4>Reviewed Coding Items</h4>
+                        <div class="completed-items-list" id="completed-items-container">
+                            <!-- Completed items render here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        /**
+         * SME Contract Review Portal JS
+         * Managing state, interactive charts, and review workflows
+         */
+
+        // Global State
+        let contracts = [
+            // --- Completed Contracts (12 items) ---
+            {
+                id: "CTR-101",
+                name: "BlueCross Cardiology Network Agreement",
+                complexity: "Complex",
+                status: "Completed",
+                value: 125000,
+                dueDate: "2026-07-15",
+                priority: "High",
+                medicalCodesReviewed: 240,
+                medicalCodesAltered: 34,
+                valueReviewed: 125000,
+                valueAltered: 18200,
+                analystRemarks: "Significant variance flagged in ICD-10 I21 series cardiac billing rates.",
+                smeRemarks: "Audited Cardiology billing entries. Corrected improper coding for acute myocardial infarction codes. Rates aligned to Medicare base guidelines.",
+                completedDate: "2026-07-14",
+                reviewItems: [
+                    { id: 1, desc: "Verify ICD-10-CM I21.9 myocardial infarction coding accuracy", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Confirm CPT 93000 Electrocardiogram bundling constraints", analystStatus: "Review", status: "Accepted" },
+                    { id: 3, desc: "Validate clinical documentation for cardiac catheterization", analystStatus: "Review", status: "Rejected" }
+                ]
+            },
+            {
+                id: "CTR-102",
+                name: "St. Jude Orthopedic Facility Lease",
+                complexity: "Simple",
+                status: "Completed",
+                value: 45000,
+                dueDate: "2026-07-20",
+                priority: "Low",
+                medicalCodesReviewed: 45,
+                medicalCodesAltered: 2,
+                valueReviewed: 45000,
+                valueAltered: 1200,
+                analystRemarks: "Review standard equipment usage codes. No major billing concerns.",
+                smeRemarks: "Standard equipment lease verified. Trivial code corrections on orthopedic physical therapy equipment codes.",
+                completedDate: "2026-07-19",
+                reviewItems: [
+                    { id: 1, desc: "Verify facility coding modifiers under standard lease terms", analystStatus: "Accept", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-103",
+                name: "UnitedHealth Pediatric Outpatient Contract",
+                complexity: "Medium",
+                status: "Completed",
+                value: 85000,
+                dueDate: "2026-07-22",
+                priority: "Medium",
+                medicalCodesReviewed: 110,
+                medicalCodesAltered: 15,
+                valueReviewed: 85000,
+                valueAltered: 6400,
+                analystRemarks: "Check developmental screening modifier 59 rules.",
+                smeRemarks: "Corrected child development screening modifiers to avoid duplicate reimbursement claims.",
+                completedDate: "2026-07-21",
+                reviewItems: [
+                    { id: 1, desc: "Check pediatric modifier 25 clinical justification", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Validate vaccine administration codes (90460/90461)", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-104",
+                name: "Mercy Health MRI Equipment Agreement",
+                complexity: "Simple",
+                status: "Completed",
+                value: 30000,
+                dueDate: "2026-07-25",
+                priority: "Low",
+                medicalCodesReviewed: 28,
+                medicalCodesAltered: 0,
+                valueReviewed: 30000,
+                valueAltered: 0,
+                analystRemarks: "Routine equipment agreement audit.",
+                smeRemarks: "Reviewed MRI service rates. Fully compliant, no edits required.",
+                completedDate: "2026-07-24",
+                reviewItems: [
+                    { id: 1, desc: "Audit high-field MRI service code configurations", analystStatus: "Accept", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-105",
+                name: "Valley Imaging Diagnostic Services SLA",
+                complexity: "Medium",
+                status: "Completed",
+                value: 95000,
+                dueDate: "2026-07-28",
+                priority: "Medium",
+                medicalCodesReviewed: 135,
+                medicalCodesAltered: 18,
+                valueReviewed: 95000,
+                valueAltered: 8800,
+                analystRemarks: "Contrast media billing items need structural assessment.",
+                smeRemarks: "Modified contrast media diagnostic codes to match current federal schedules.",
+                completedDate: "2026-07-27",
+                reviewItems: [
+                    { id: 1, desc: "Review low osmolar contrast media billing modifiers", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-106",
+                name: "Metro General Lab Services Contract",
+                complexity: "Complex",
+                status: "Completed",
+                value: 160000,
+                dueDate: "2026-07-29",
+                priority: "High",
+                medicalCodesReviewed: 310,
+                medicalCodesAltered: 45,
+                valueReviewed: 160000,
+                valueAltered: 24500,
+                analystRemarks: "Extensive panel testing codes (CPT 80053) flagged for unbundling compliance.",
+                smeRemarks: "Identified high levels of panel billing unbundling. Recoded multi-test profiles to unified panels. Significant savings recovered.",
+                completedDate: "2026-07-29",
+                reviewItems: [
+                    { id: 1, desc: "Check comprehensive metabolic panel (CMP) unbundling behavior", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Confirm thyroid panel billing structures", analystStatus: "Review", status: "Accepted" },
+                    { id: 3, desc: "Validate molecular pathology code groupings", analystStatus: "Review", status: "Rejected" }
+                ]
+            },
+            {
+                id: "CTR-107",
+                name: "Aetna Rheumatology Group Agreement",
+                complexity: "Medium",
+                status: "Completed",
+                value: 70000,
+                dueDate: "2026-07-30",
+                priority: "Medium",
+                medicalCodesReviewed: 90,
+                medicalCodesAltered: 11,
+                valueReviewed: 70000,
+                valueAltered: 5100,
+                analystRemarks: "Infusion services administration billing flags.",
+                smeRemarks: "Audited infusion timeline records. Adjusted time-based therapeutic billing codes to match actual infusion minutes.",
+                completedDate: "2026-07-30",
+                reviewItems: [
+                    { id: 1, desc: "Verify initial vs subsequent hour infusion coding modifiers", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-108",
+                name: "Ascension Inpatient Rehab Agreement",
+                complexity: "Simple",
+                status: "Completed",
+                value: 55000,
+                dueDate: "2026-07-31",
+                priority: "Low",
+                medicalCodesReviewed: 50,
+                medicalCodesAltered: 4,
+                valueReviewed: 55000,
+                valueAltered: 1900,
+                analystRemarks: "Review routine occupational therapy billing rules.",
+                smeRemarks: "Standard corrections for occupational therapy units of service billing rules.",
+                completedDate: "2026-07-31",
+                reviewItems: [
+                    { id: 1, desc: "Verify therapeutic exercises (CPT 97110) unit limits", analystStatus: "Accept", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-109",
+                name: "Centene Oncology Treatment Protocol SLA",
+                complexity: "Complex",
+                status: "Completed",
+                value: 210000,
+                dueDate: "2026-07-10",
+                priority: "High",
+                medicalCodesReviewed: 280,
+                medicalCodesAltered: 38,
+                valueReviewed: 210000,
+                valueAltered: 31200,
+                analystRemarks: "Chemotherapy administration code sequencing variance.",
+                smeRemarks: "SME audit verified improper chemotherapy primary administration hierarchy. Restructured sequencing codes accordingly.",
+                completedDate: "2026-07-09",
+                reviewItems: [
+                    { id: 1, desc: "Verify chemotherapy administration vs hydration codes sequencing", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Audit high-value biosimilar drug pricing modifiers", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-110",
+                name: "Humana Senior Care Network Contract",
+                complexity: "Medium",
+                status: "Completed",
+                value: 110000,
+                dueDate: "2026-07-12",
+                priority: "High",
+                medicalCodesReviewed: 160,
+                medicalCodesAltered: 22,
+                valueReviewed: 110000,
+                valueAltered: 11200,
+                analystRemarks: "Medicare Risk Adjustment coding models audit.",
+                smeRemarks: "Hierarchical Condition Category (HCC) coding audit conducted. Ensured ICD-10 diagnostic coding matches clinical chart evidence.",
+                completedDate: "2026-07-11",
+                reviewItems: [
+                    { id: 1, desc: "Ensure HCC chronic kidney disease stage billing accuracy", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Audit diabetes mellitus complication comorbidities codes", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-111",
+                name: "Vanderbilt Nephrology Dialysis Agreement",
+                complexity: "Simple",
+                status: "Completed",
+                value: 65000,
+                dueDate: "2026-07-18",
+                priority: "Medium",
+                medicalCodesReviewed: 60,
+                medicalCodesAltered: 5,
+                valueReviewed: 65000,
+                valueAltered: 2100,
+                analystRemarks: "End-Stage Renal Disease home training code structures review.",
+                smeRemarks: "Corrected dialysis training encounter codes.",
+                completedDate: "2026-07-17",
+                reviewItems: [
+                    { id: 1, desc: "Verify ESRD monthly billing training modifiers", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+            {
+                id: "CTR-112",
+                name: "Trinity Health Neurology Services SLA",
+                complexity: "Complex",
+                status: "Completed",
+                value: 175000,
+                dueDate: "2026-07-26",
+                priority: "High",
+                medicalCodesReviewed: 220,
+                medicalCodesAltered: 29,
+                valueReviewed: 175000,
+                valueAltered: 19800,
+                analystRemarks: "EEG long-term monitoring billing codes require review.",
+                smeRemarks: "Reviewed long-term monitoring records. Shifted inpatient EEG duration records to appropriate billing brackets.",
+                completedDate: "2026-07-25",
+                reviewItems: [
+                    { id: 1, desc: "Check long-term EEG monitoring professional component modifier 26", analystStatus: "Review", status: "Accepted" },
+                    { id: 2, desc: "Validate clinical necessity records for nerve conduction studies", analystStatus: "Review", status: "Accepted" }
+                ]
+            },
+
+            // --- Pending Contracts (10 items) ---
+            {
+                id: "CTR-201",
+                name: "Northside Radiology Equipment Partnership",
+                complexity: "Medium",
+                status: "Pending",
+                value: 120000,
+                dueDate: "2026-08-05",
+                priority: "High",
+                medicalCodesReviewed: 180,
+                medicalCodesAltered: 0,
+                valueReviewed: 120000,
+                valueAltered: 0,
+                analystRemarks: "Flagged double billing rules on diagnostic radiology modifier 59. Requires clinical override review.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Check CT scan double billing rules modifier 59", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Validate 3D rendering (CPT 76377) medical necessity criteria", analystStatus: "Review", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-202",
+                name: "Cigna Orthopedic Surgery Services Agreement",
+                complexity: "Complex",
+                status: "Pending",
+                value: 230000,
+                dueDate: "2026-08-08",
+                priority: "High",
+                medicalCodesReviewed: 340,
+                medicalCodesAltered: 0,
+                valueReviewed: 230000,
+                valueAltered: 0,
+                analystRemarks: "Arthroplasty billing modifier 22 requires high-level verification.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Verify Arthroplasty complex patient documentation (Modifier 22)", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Confirm implant hardware code compliance structure", analystStatus: "Review", status: "Pending" },
+                    { id: 3, desc: "Audit postoperative care global period exclusions", analystStatus: "Review", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-203",
+                name: "Kaiser Permanente Lab Logistics SLA",
+                complexity: "Simple",
+                status: "Pending",
+                value: 35000,
+                dueDate: "2026-08-10",
+                priority: "Low",
+                medicalCodesReviewed: 32,
+                medicalCodesAltered: 0,
+                valueReviewed: 35000,
+                valueAltered: 0,
+                analystRemarks: "Review routine courier path lab coding guidelines.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Check clinical specimen collection billing procedures", analystStatus: "Accept", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-204",
+                name: "Standard Medical Supplies Vendor Contract",
+                complexity: "Simple",
+                status: "Pending",
+                value: 22000,
+                dueDate: "2026-08-12",
+                priority: "Low",
+                medicalCodesReviewed: 15,
+                medicalCodesAltered: 0,
+                valueReviewed: 22000,
+                valueAltered: 0,
+                analystRemarks: "Standard durable medical equipment supplies review.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Verify DME wheelchair accessory code mappings", analystStatus: "Accept", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-205",
+                name: "Signature Health Wound Care Agreement",
+                complexity: "Medium",
+                status: "Pending",
+                value: 68000,
+                dueDate: "2026-08-15",
+                priority: "Medium",
+                medicalCodesReviewed: 88,
+                medicalCodesAltered: 0,
+                valueReviewed: 68000,
+                valueAltered: 0,
+                analystRemarks: "Hyperbaric oxygen therapy codes (99183) review request.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Confirm hyperbaric oxygen therapy clinical sessions count", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Review active wound debridement surface area limits", analystStatus: "Accept", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-206",
+                name: "Stanford Health Critical Care SLA",
+                complexity: "Complex",
+                status: "Pending",
+                value: 310000,
+                dueDate: "2026-08-18",
+                priority: "High",
+                medicalCodesReviewed: 410,
+                medicalCodesAltered: 0,
+                valueReviewed: 310000,
+                valueAltered: 0,
+                analystRemarks: "Critical care time codes (99291/99292) flagged with high clinical record discrepancies.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Verify intensive care unit clinical hours tracking", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Confirm mechanical ventilation support billing durations", analystStatus: "Review", status: "Pending" },
+                    { id: 3, desc: "Analyze emergency intubation overlapping codes", analystStatus: "Review", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-207",
+                name: "Optum Rx Pharmacy Network Contract",
+                complexity: "Medium",
+                status: "Pending",
+                value: 145000,
+                dueDate: "2026-08-20",
+                priority: "Medium",
+                medicalCodesReviewed: 195,
+                medicalCodesAltered: 0,
+                valueReviewed: 145000,
+                valueAltered: 0,
+                analystRemarks: "Verify vaccine distribution administration fee modifiers.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Confirm pharmacy immunization dispensing rates", analystStatus: "Accept", status: "Pending" },
+                    { id: 2, desc: "Verify specialty pharmacy drug code exclusions", analystStatus: "Review", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-208",
+                name: "Select Medical Therapy Services SLA",
+                complexity: "Simple",
+                status: "Pending",
+                value: 48000,
+                dueDate: "2026-08-22",
+                priority: "Low",
+                medicalCodesReviewed: 40,
+                medicalCodesAltered: 0,
+                valueReviewed: 48000,
+                valueAltered: 0,
+                analystRemarks: "Physical therapy billing code modifier reviews.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Validate physical therapy modifier GP usage guidelines", analystStatus: "Accept", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-209",
+                name: "Piedmont Anesthesia Services Agreement",
+                complexity: "Medium",
+                status: "Pending",
+                value: 92000,
+                dueDate: "2026-08-25",
+                priority: "Medium",
+                medicalCodesReviewed: 120,
+                medicalCodesAltered: 0,
+                valueReviewed: 92000,
+                valueAltered: 0,
+                analystRemarks: "Review modifier QK for medical direction by physician of multiple concurrent CRNAs.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Verify physician concurrency limits for anesthesia modifier QK", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Audit base unit anesthesia calculation values", analystStatus: "Review", status: "Pending" }
+                ]
+            },
+            {
+                id: "CTR-210",
+                name: "Novant Health Neonatal Care Agreement",
+                complexity: "Complex",
+                status: "Pending",
+                value: 280000,
+                dueDate: "2026-08-28",
+                priority: "High",
+                medicalCodesReviewed: 350,
+                medicalCodesAltered: 0,
+                valueReviewed: 280000,
+                valueAltered: 0,
+                analystRemarks: "Very high volume of clinical records under Neonatal Intensive Care. Needs extensive billing validation.",
+                smeRemarks: "",
+                reviewItems: [
+                    { id: 1, desc: "Confirm daily NICU intensive billing tier definitions", analystStatus: "Review", status: "Pending" },
+                    { id: 2, desc: "Verify medical codes for congenital anomalies support billing", analystStatus: "Review", status: "Pending" },
+                    { id: 3, desc: "Check low birthweight nutrition support code qualifiers", analystStatus: "Review", status: "Pending" }
+                ]
+            }
+        ];
+
+        // Active State
+        let currentSelectedContractId = null;
+
+        // DOM Elements
+        const sidebarMenuItems = document.querySelectorAll('.menu-item');
+        const pages = document.querySelectorAll('.page');
+        const pendingBadge = document.getElementById('pending-badge');
+        const welcomeMessage = document.getElementById('welcome-message');
+
+        // Modal Elements
+        const detailsOverlay = document.getElementById('details-panel-overlay');
+        const closePanelBtn = document.getElementById('close-panel-btn');
+        const detailsContractId = document.getElementById('details-contract-id');
+        const detailsContractTitle = document.getElementById('details-contract-title');
+        const flaggedItemsContainer = document.getElementById('flagged-items-container');
+        const completedItemsContainer = document.getElementById('completed-items-container');
+        const smeRemarksInput = document.getElementById('sme-remarks-input');
+        const btnApprove = document.getElementById('btn-approve-contract');
+        const btnReject = document.getElementById('btn-reject-contract');
+        const pendingActionsSection = document.getElementById('pending-actions-section');
+        const completedViewSection = document.getElementById('completed-view-section');
+        const detailsCompletedDate = document.getElementById('details-completed-date');
+        const detailsSmeDecision = document.getElementById('details-sme-decision');
+        const detailsSmeRemarksView = document.getElementById('details-sme-remarks-view');
+        const pdfCanvas = document.getElementById('pdf-canvas');
+
+        // Search elements
+        const dashSearchInput = document.getElementById('dashboard-search-input');
+        const dashSearchBtn = document.getElementById('dashboard-search-btn');
+        const dashAdvancedFilters = document.getElementById('dashboard-advanced-filters');
+        const dashFilterStatus = document.getElementById('dash-filter-status');
+        const dashFilterComplexity = document.getElementById('dash-filter-complexity');
+        const dashFilterPriority = document.getElementById('dash-filter-priority');
+        const dashResetFilters = document.getElementById('dash-reset-filters');
+
+        const revSearchInput = document.getElementById('review-search-input');
+        const revSearchBtn = document.getElementById('review-search-btn');
+        const revAdvancedFilters = document.getElementById('review-advanced-filters');
+        const revFilterComplexity = document.getElementById('rev-filter-complexity');
+        const revFilterPriority = document.getElementById('rev-filter-priority');
+        const revResetFilters = document.getElementById('rev-reset-filters');
+
+        const compSearchInput = document.getElementById('completed-search-input');
+        const compSearchBtn = document.getElementById('completed-search-btn');
+        const compAdvancedFilters = document.getElementById('completed-advanced-filters');
+        const compFilterComplexity = document.getElementById('comp-filter-complexity');
+        const compResetFilters = document.getElementById('comp-reset-filters');
+
+        // Date Selectors
+        const dashFilterDate = document.getElementById('dash-filter-date');
+        const revFilterDate = document.getElementById('rev-filter-date');
+        const compFilterDate = document.getElementById('comp-filter-date');
+
+        // Initialize application
+        document.addEventListener("DOMContentLoaded", () => {
+            setupWelcomeMessage();
+            updateDashboardStats();
+            renderPendingTable();
+            renderCompletedTable();
+            setupNavigation();
+            setupFilters();
+            setupChartHoverTriggers();
+            setupDashboardCardRedirects();
+            setupSorting();
+            
+            // Close modal
+            closePanelBtn.addEventListener('click', closeDetailsPanel);
+            detailsOverlay.addEventListener('click', (e) => {
+                if (e.target === detailsOverlay) closeDetailsPanel();
+            });
+
+            // Logout trigger
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                alert("Logout triggered successfully for: " + document.getElementById('user-email').textContent);
+            });
+        });
+
+        // Setup Welcome Message by Local Time
+        function setupWelcomeMessage() {
+            const hours = new Date().getHours();
+            let greet = "Good Morning";
+            if (hours >= 12 && hours < 17) {
+                greet = "Good Afternoon";
+            } else if (hours >= 17) {
+                greet = "Good Evening";
+            }
+            welcomeMessage.textContent = `${greet}, Arthur`;
+        }
+
+        // Update dashboard stats widgets
+        function updateDashboardStats() {
+            const pendingList = contracts.filter(c => c.status === 'Pending');
+            const completedList = contracts.filter(c => c.status === 'Completed');
+            
+            // Stats Count
+            document.getElementById('dashboard-pending-count').textContent = pendingList.length;
+            document.getElementById('dashboard-completed-count').textContent = completedList.length;
+            pendingBadge.textContent = pendingList.length;
+            
+            // Time estimates
+            const timePerComplexity = { 'Simple': 1, 'Medium': 2.5, 'Complex': 4 };
+            const estimatedTime = pendingList.reduce((acc, c) => acc + (timePerComplexity[c.complexity] || 2), 0);
+            document.getElementById('dashboard-pending-time').textContent = `${estimatedTime.toFixed(1)} hrs`;
+
+            const avgHandlingTime = completedList.length > 0
+                ? completedList.reduce((acc, c) => acc + (timePerComplexity[c.complexity] || 2), 0) / completedList.length
+                : 0;
+            document.getElementById('dashboard-completed-time').textContent = `${avgHandlingTime.toFixed(1)} hrs`;
+
+            // Coding analytics metrics (Aggregating Completed contracts only for coherence)
+            const totalReviewedCodes = completedList.reduce((acc, c) => acc + c.medicalCodesReviewed, 0);
+            const totalAlteredCodes = completedList.reduce((acc, c) => acc + c.medicalCodesAltered, 0);
+            document.getElementById('dash-codes-reviewed').textContent = totalReviewedCodes;
+            document.getElementById('dash-codes-altered').textContent = totalAlteredCodes;
+            
+            const totalClausesReviewed = completedList.reduce((acc, c) => acc + c.reviewItems.length, 0);
+            const totalClausesFlagged = completedList.reduce((acc, c) => acc + c.reviewItems.filter(i => i.status === 'Rejected').length, 0);
+            document.getElementById('dash-clauses-reviewed').textContent = totalClausesReviewed;
+            document.getElementById('dash-clauses-flagged').textContent = totalClausesFlagged;
+
+            const totalValReviewed = completedList.reduce((acc, c) => acc + c.valueReviewed, 0);
+            const totalValAltered = completedList.reduce((acc, c) => acc + c.valueAltered, 0);
+
+            // Sidebar insights updates
+            document.getElementById('review-complexity-stat').textContent = `${pendingList.length} Items`;
+            const pendingValue = pendingList.reduce((acc, c) => acc + c.value, 0);
+            document.getElementById('review-pending-value').textContent = formatCurrency(pendingValue);
+            document.getElementById('completed-complexity-stat').textContent = `${completedList.length} Items`;
+
+            // Analytics page dynamic metrics
+            document.getElementById('analytics-codes-reviewed').textContent = totalReviewedCodes;
+            document.getElementById('analytics-codes-altered').textContent = totalAlteredCodes;
+            document.getElementById('analytics-clauses-reviewed').textContent = totalClausesReviewed;
+            document.getElementById('analytics-clauses-flagged').textContent = totalClausesFlagged;
+
+            const accuracy = totalReviewedCodes > 0 ? ((totalReviewedCodes - totalAlteredCodes) / totalReviewedCodes) * 100 : 100;
+            document.getElementById('analytics-accuracy-rate').textContent = `${accuracy.toFixed(1)}%`;
+
+            const avgCorr = totalAlteredCodes > 0 ? (totalValAltered / totalAlteredCodes) : 0;
+            document.getElementById('analytics-avg-correction').textContent = formatCurrency(avgCorr);
+
+            const completedWithSLA = completedList.filter(c => new Date(c.completedDate) <= new Date(c.dueDate)).length;
+            const slaPct = completedList.length > 0 ? (completedWithSLA / completedList.length) * 100 : 100;
+            document.getElementById('analytics-sla-compliance').textContent = `${slaPct.toFixed(1)}%`;
+
+            const yieldPct = totalValReviewed > 0 ? (totalValAltered / totalValReviewed) * 100 : 0;
+            document.getElementById('analytics-audit-yield').textContent = `${yieldPct.toFixed(1)}%`;
+        }
+
+        // Navigation flow (SPA tabs logic)
+        function setupNavigation() {
+            sidebarMenuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    sidebarMenuItems.forEach(mi => mi.classList.remove('active'));
+                    item.classList.add('active');
+                    
+                    const targetPageId = item.getAttribute('data-page');
+                    pages.forEach(page => {
+                        if (page.id === targetPageId) {
+                            page.classList.add('active');
+                        } else {
+                            page.classList.remove('active');
+                        }
+                    });
+                    // Auto close any overlays
+                    closeDetailsPanel();
+                    
+                    // Reset scroll position to top
+                    window.scrollTo({ top: 0, behavior: 'instant' });
+                });
+            });
+        }
+
+        // Advanced search triggers and input handling
+        function setupFilters() {
+            // Dashboard Search Input click -> expand advanced filters
+            dashSearchInput.addEventListener('click', () => {
+                dashAdvancedFilters.classList.add('open');
+            });
+            
+            // Dashboard Filter Changes
+            [dashFilterStatus, dashFilterComplexity, dashFilterPriority].forEach(elem => {
+                elem.addEventListener('change', runDashboardFilter);
+            });
+            dashFilterDate.addEventListener('change', runDashboardFilter);
+
+            dashSearchBtn.addEventListener('click', runDashboardFilter);
+            dashSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') runDashboardFilter();
+            });
+
+            dashResetFilters.addEventListener('click', () => {
+                dashSearchInput.value = '';
+                dashFilterStatus.value = 'all';
+                dashFilterComplexity.value = 'all';
+                dashFilterPriority.value = 'all';
+                dashFilterDate.value = '';
+                dashAdvancedFilters.classList.remove('open');
+                runDashboardFilter();
+            });
+
+            // Review Search Input click -> expand review advanced filters
+            revSearchInput.addEventListener('click', () => {
+                revAdvancedFilters.classList.add('open');
+            });
+
+            [revFilterComplexity, revFilterPriority].forEach(elem => {
+                elem.addEventListener('change', runReviewFilter);
+            });
+            revFilterDate.addEventListener('change', runReviewFilter);
+
+            revSearchBtn.addEventListener('click', runReviewFilter);
+            revSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') runReviewFilter();
+            });
+
+            revResetFilters.addEventListener('click', () => {
+                revSearchInput.value = '';
+                revFilterComplexity.value = 'all';
+                revFilterPriority.value = 'all';
+                revFilterDate.value = '';
+                revAdvancedFilters.classList.remove('open');
+                runReviewFilter();
+            });
+
+            // Completed Search Input click -> expand completed advanced filters
+            compSearchInput.addEventListener('click', () => {
+                compAdvancedFilters.classList.add('open');
+            });
+
+            compFilterComplexity.addEventListener('change', runCompletedFilter);
+            compFilterDate.addEventListener('change', runCompletedFilter);
+            compSearchBtn.addEventListener('click', runCompletedFilter);
+            compSearchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') runCompletedFilter();
+            });
+
+            compResetFilters.addEventListener('click', () => {
+                compSearchInput.value = '';
+                compFilterComplexity.value = 'all';
+                compFilterDate.value = '';
+                compAdvancedFilters.classList.remove('open');
+                runCompletedFilter();
+            });
+
+            // Collapse search filters if clicked outside search card container
+            document.addEventListener('click', (e) => {
+                // Dashboard Section
+                const dashCard = document.querySelector('#dashboard-page .search-section');
+                if (dashCard && !dashCard.contains(e.target)) {
+                    dashAdvancedFilters.classList.remove('open');
+                }
+                // Review Section
+                const revCard = document.querySelector('#review-page .search-section');
+                if (revCard && !revCard.contains(e.target)) {
+                    revAdvancedFilters.classList.remove('open');
+                }
+                // Completed Section
+                const compCard = document.querySelector('#completed-page .search-section');
+                if (compCard && !compCard.contains(e.target)) {
+                    compAdvancedFilters.classList.remove('open');
+                }
+            });
+        }
+
+        // Filter Functions
+        function runDashboardFilter() {
+            const textQuery = dashSearchInput.value.toLowerCase().trim();
+            const statusVal = dashFilterStatus.value;
+            const compVal = dashFilterComplexity.value;
+            const prioVal = dashFilterPriority.value;
+            const dateVal = dashFilterDate.value;
+
+            const filtered = contracts.filter(c => {
+                const matchesText = c.name.toLowerCase().includes(textQuery) || c.id.toLowerCase().includes(textQuery);
+                const matchesStatus = (statusVal === 'all') || (c.status === statusVal);
+                const matchesComp = (compVal === 'all') || (c.complexity === compVal);
+                const matchesPrio = (prioVal === 'all') || (c.priority === prioVal);
+                const matchesDate = !dateVal || (c.dueDate <= dateVal);
+                return matchesText && matchesStatus && matchesComp && matchesPrio && matchesDate;
+            });
+
+            // Update Dashboard Views/Counts dynamically if matching search
+            const pendingFiltered = filtered.filter(c => c.status === 'Pending');
+            const completedFiltered = filtered.filter(c => c.status === 'Completed');
+
+            document.getElementById('dashboard-pending-count').textContent = pendingFiltered.length;
+            document.getElementById('dashboard-completed-count').textContent = completedFiltered.length;
+
+            const timePerComplexity = { 'Simple': 1, 'Medium': 2.5, 'Complex': 4 };
+            const estTime = pendingFiltered.reduce((acc, c) => acc + (timePerComplexity[c.complexity] || 2), 0);
+            document.getElementById('dashboard-pending-time').textContent = `${estTime.toFixed(1)} hrs`;
+
+            const avgTime = completedFiltered.length > 0
+                ? completedFiltered.reduce((acc, c) => acc + (timePerComplexity[c.complexity] || 2), 0) / completedFiltered.length
+                : 0;
+            document.getElementById('dashboard-completed-time').textContent = `${avgTime.toFixed(1)} hrs`;
+        }
+
+        // Run filter for Review page
+        function runReviewFilter() {
+            const query = revSearchInput.value.toLowerCase().trim();
+            const comp = revFilterComplexity.value;
+            const prio = revFilterPriority.value;
+            const dateVal = revFilterDate.value;
+
+            const filtered = contracts.filter(c => {
+                if (c.status !== 'Pending') return false;
+                const matchesText = c.name.toLowerCase().includes(query) || c.id.toLowerCase().includes(query);
+                const matchesComp = (comp === 'all') || (c.complexity === comp);
+                const matchesPrio = (prio === 'all') || (c.priority === prio);
+                const matchesDate = !dateVal || (c.dueDate <= dateVal);
+                return matchesText && matchesComp && matchesPrio && matchesDate;
+            });
+
+            renderPendingTable(filtered);
+        }
+
+        // Run filter for Completed page
+        function runCompletedFilter() {
+            const query = compSearchInput.value.toLowerCase().trim();
+            const comp = compFilterComplexity.value;
+            const dateVal = compFilterDate.value;
+
+            const filtered = contracts.filter(c => {
+                if (c.status !== 'Completed') return false;
+                const matchesText = c.name.toLowerCase().includes(query) || c.id.toLowerCase().includes(query);
+                const matchesComp = (comp === 'all') || (c.complexity === comp);
+                const matchesDate = !dateVal || (c.completedDate <= dateVal);
+                return matchesText && matchesComp && matchesDate;
+            });
+
+            renderCompletedTable(filtered);
+        }
+
+        // Table Rendering & Events
+        function renderPendingTable(data = null) {
+            const list = data || contracts.filter(c => c.status === 'Pending');
+            const tbody = document.getElementById('pending-table-body');
+            const countLabel = document.getElementById('pending-table-count');
+
+            tbody.innerHTML = '';
+            countLabel.textContent = `Showing ${list.length} contracts`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-table-row">No pending contracts matching requirements.</td></tr>`;
+                return;
+            }
+
+            list.forEach((c, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td class="font-bold" style="font-weight: 600;">${c.name}</td>
+                    <td><span class="c-badge c-badge-${c.complexity.toLowerCase()}">${c.complexity}</span></td>
+                    <td>${c.dueDate}</td>
+                    <td><span class="p-badge-${c.priority.toLowerCase()}">${c.priority}</span></td>
+                `;
+                row.addEventListener('click', () => openDetailsPanel(c.id));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Render completed table rows
+        function renderCompletedTable(data = null) {
+            const list = data || contracts.filter(c => c.status === 'Completed');
+            const tbody = document.getElementById('completed-table-body');
+            const countLabel = document.getElementById('completed-table-count');
+
+            tbody.innerHTML = '';
+            countLabel.textContent = `Showing ${list.length} contracts`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-table-row">No completed contracts found.</td></tr>`;
+                return;
+            }
+
+            list.forEach((c, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td class="font-bold" style="font-weight: 600;">${c.name}</td>
+                    <td><span class="c-badge c-badge-${c.complexity.toLowerCase()}">${c.complexity}</span></td>
+                    <td>${c.dueDate}</td>
+                    <td><span class="text-success">${c.completedDate}</span></td>
+                `;
+                row.addEventListener('click', () => openDetailsPanel(c.id));
+                tbody.appendChild(row);
+            });
+        }
+
+        // Redirect Dashboard cards to their respective pages
+        function setupDashboardCardRedirects() {
+            const cards = document.querySelectorAll('#dashboard-page .stat-card');
+            cards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    // Prevent trigger if clicking details popup inside hover chart
+                    if (e.target.closest('.details-popup') || e.target.closest('.legend-item')) {
+                        return;
+                    }
+                    
+                    const chartType = card.getAttribute('data-chart');
+                    let targetPageTab = null;
+
+                    if (chartType === 'pending-count' || chartType === 'pending-time') {
+                        // Go to Review Contracts
+                        targetPageTab = document.querySelector('.menu-item[data-page="review-page"]');
+                    } else if (chartType === 'completed-count' || chartType === 'completed-time') {
+                        // Go to Completed Contracts
+                        targetPageTab = document.querySelector('.menu-item[data-page="completed-page"]');
+                    } else if (chartType === 'codes-volume' || chartType === 'clauses-reviewed') {
+                        // Go to Analytics
+                        targetPageTab = document.querySelector('.menu-item[data-page="analytics-page"]');
+                    }
+
+                    if (targetPageTab) {
+                        targetPageTab.click();
+                    }
+                });
+            });
+        }
+
+        // Custom SVG Chart Generative Hover
+        function setupChartHoverTriggers() {
+            const statCards = document.querySelectorAll('.stat-card');
+            
+            statCards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    const chartType = card.getAttribute('data-chart');
+                    const hoverContainer = card.querySelector('.card-chart-hover');
+                    if (hoverContainer) {
+                        renderDynamicPieChart(chartType, hoverContainer);
+                    }
+                });
+            });
+        }
+
+        // Generate animated pie chart & segments inside hovered card popover
+        function renderDynamicPieChart(type, container) {
+            let title = "Contracts Segment";
+            let simpleCount = 0, mediumCount = 0, complexCount = 0;
+
+            if (type === 'pending-count' || type === 'pending-time' || type === 'pending-value') {
+                const pending = contracts.filter(c => c.status === 'Pending');
+                simpleCount = pending.filter(c => c.complexity === 'Simple').length;
+                mediumCount = pending.filter(c => c.complexity === 'Medium').length;
+                complexCount = pending.filter(c => c.complexity === 'Complex').length;
+                title = type === 'pending-count' ? "Pending Ratios" : (type === 'pending-time' ? "Time by Complexity" : "Value Allocation");
+            } else if (type === 'completed-count' || type === 'completed-time' || type === 'completed-value') {
+                const completed = contracts.filter(c => c.status === 'Completed');
+                simpleCount = completed.filter(c => c.complexity === 'Simple').length;
+                mediumCount = completed.filter(c => c.complexity === 'Medium').length;
+                complexCount = completed.filter(c => c.complexity === 'Complex').length;
+                title = type === 'completed-count' ? "Completed Ratios" : (type === 'completed-time' ? "Handling Time Ratio" : "Value Share");
+            } else if (type === 'codes-volume' || type === 'clauses-reviewed') {
+                const completed = contracts.filter(c => c.status === 'Completed');
+                simpleCount = completed.filter(c => c.complexity === 'Simple').reduce((acc, c) => acc + (type === 'codes-volume' ? c.medicalCodesReviewed : c.reviewItems.length), 0);
+                mediumCount = completed.filter(c => c.complexity === 'Medium').reduce((acc, c) => acc + (type === 'codes-volume' ? c.medicalCodesReviewed : c.reviewItems.length), 0);
+                complexCount = completed.filter(c => c.complexity === 'Complex').reduce((acc, c) => acc + (type === 'codes-volume' ? c.medicalCodesReviewed : c.reviewItems.length), 0);
+                title = type === 'codes-volume' ? "Codes Reviewed Ratio" : "Clauses by Complexity";
+            } else if (type === 'review-complexity' || type === 'review-time') {
+                const pending = contracts.filter(c => c.status === 'Pending');
+                simpleCount = pending.filter(c => c.complexity === 'Simple').length;
+                mediumCount = pending.filter(c => c.complexity === 'Medium').length;
+                complexCount = pending.filter(c => c.complexity === 'Complex').length;
+                title = "SLA Queue Breakdown";
+            } else if (type === 'completed-complexity' || type === 'completed-time') {
+                const completed = contracts.filter(c => c.status === 'Completed');
+                simpleCount = completed.filter(c => c.complexity === 'Simple').length;
+                mediumCount = completed.filter(c => c.complexity === 'Medium').length;
+                complexCount = completed.filter(c => c.complexity === 'Complex').length;
+                title = "Audit History Ratio";
+            }
+
+            const total = simpleCount + mediumCount + complexCount;
+            const simplePct = total > 0 ? (simpleCount / total) * 100 : 33.3;
+            const mediumPct = total > 0 ? (mediumCount / total) * 100 : 33.3;
+            const complexPct = total > 0 ? (complexCount / total) * 100 : 33.3;
+
+            // Stroke DashOffset calculation helper
+            const perimeter = 251.3;
+            
+            const simpleAngle = -90;
+            const mediumAngle = -90 + (simplePct * 3.6);
+            const complexAngle = -90 + ((simplePct + mediumPct) * 3.6);
+
+            const simpleDash = (perimeter * simplePct) / 100;
+            const mediumDash = (perimeter * mediumPct) / 100;
+            const complexDash = (perimeter * complexPct) / 100;
+
+            container.innerHTML = `
+                <div class="pie-chart-wrapper">
+                    <svg class="pie-chart-svg" style="transform: none;">
+                        <circle class="circle-bg" cx="55" cy="55" r="40"></circle>
+                        
+                        <!-- Simple segment -->
+                        <circle class="circle-segment" cx="55" cy="55" r="40" 
+                                stroke="var(--color-success)" 
+                                stroke-dasharray="0 ${perimeter}"
+                                transform="rotate(${simpleAngle} 55 55)"
+                                id="c-simple"
+                                data-dash="${simpleDash}">
+                        </circle>
+
+                        <!-- Medium segment -->
+                        <circle class="circle-segment" cx="55" cy="55" r="40" 
+                                stroke="var(--color-warning)" 
+                                stroke-dasharray="0 ${perimeter}"
+                                transform="rotate(${mediumAngle} 55 55)"
+                                id="c-medium"
+                                data-dash="${mediumDash}">
+                        </circle>
+
+                        <!-- Complex segment -->
+                        <circle class="circle-segment" cx="55" cy="55" r="40" 
+                                stroke="var(--color-danger)" 
+                                stroke-dasharray="0 ${perimeter}"
+                                transform="rotate(${complexAngle} 55 55)"
+                                id="c-complex"
+                                data-dash="${complexDash}">
+                        </circle>
+                    </svg>
+
+                    <div class="legend">
+                        <h4 style="font-size:0.8rem; margin-bottom:0.25rem;">${title}</h4>
+                        <div class="legend-item" id="legend-item-simple">
+                            <span class="legend-color color-simple"></span>
+                            <span>Simple: ${type.includes('value') ? formatCurrency(simpleCount) : simpleCount}</span>
+                        </div>
+                        <div class="legend-item" id="legend-item-medium">
+                            <span class="legend-color color-medium"></span>
+                            <span>Medium: ${type.includes('value') ? formatCurrency(mediumCount) : mediumCount}</span>
+                        </div>
+                        <div class="legend-item" id="legend-item-complex">
+                            <span class="legend-color color-complex"></span>
+                            <span>Complex: ${type.includes('value') ? formatCurrency(complexCount) : complexCount}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Trigger sequential animation from 0
+            setTimeout(() => {
+                const cSimple = container.querySelector('#c-simple');
+                const cMedium = container.querySelector('#c-medium');
+                const cComplex = container.querySelector('#c-complex');
+
+                if (cSimple) {
+                    const dash = parseFloat(cSimple.getAttribute('data-dash'));
+                    cSimple.style.strokeDasharray = `${dash} ${perimeter - dash}`;
+                }
+
+                if (cMedium) {
+                    const dash = parseFloat(cMedium.getAttribute('data-dash'));
+                    cMedium.style.strokeDasharray = `${dash} ${perimeter - dash}`;
+                }
+
+                if (cComplex) {
+                    const dash = parseFloat(cComplex.getAttribute('data-dash'));
+                    cComplex.style.strokeDasharray = `${dash} ${perimeter - dash}`;
+                }
+            }, 50);
+
+            setupLegendDetailsPopup(container, simpleCount, mediumCount, complexCount, type);
+        }
+
+        // Info popup tooltip inside hover charts
+        function setupLegendDetailsPopup(container, sVal, mVal, cVal, type) {
+            const items = [
+                { id: 'simple', label: 'Simple', count: sVal },
+                { id: 'medium', label: 'Medium', count: mVal },
+                { id: 'complex', label: 'Complex', count: cVal }
+            ];
+
+            items.forEach(item => {
+                const legendRow = container.querySelector(`#legend-item-${item.id}`);
+                if (legendRow) {
+                    legendRow.addEventListener('mouseenter', (e) => {
+                        const pop = document.createElement('div');
+                        pop.className = 'details-popup';
+                        pop.style.position = 'absolute';
+                        pop.style.bottom = '10px';
+                        pop.style.left = '10px';
+                        pop.innerHTML = `
+                            <h4>${item.label} Breakdown</h4>
+                            <div class="details-popup-row">
+                                <span>Total Items:</span>
+                                <strong>${item.count}</strong>
+                            </div>
+                            <div class="details-popup-row">
+                                <span>Metrics type:</span>
+                                <strong>${type.replace('-',' ')}</strong>
+                            </div>
+                        `;
+                        container.appendChild(pop);
+                        legendRow.addEventListener('mouseleave', () => pop.remove());
+                    });
+                }
+            });
+        }
+
+        // Details Panel (PDF Viewer & Actions)
+        function openDetailsPanel(contractId) {
+            const contract = contracts.find(c => c.id === contractId);
+            if (!contract) return;
+            
+            currentSelectedContractId = contractId;
+            detailsContractId.textContent = contract.id;
+            detailsContractTitle.textContent = contract.name;
+
+            updateSimulatedPDF(contract);
+
+            if (contract.status === 'Pending') {
+                pendingActionsSection.classList.remove('hide');
+                completedViewSection.classList.add('hide');
+
+                smeRemarksInput.value = '';
+
+                flaggedItemsContainer.innerHTML = '';
+                contract.reviewItems.forEach((item) => {
+                    const checkCard = document.createElement('div');
+                    checkCard.className = 'flagged-item';
+                    checkCard.innerHTML = `
+                        <div class="flagged-item-header">
+                            <span>Item Ref: #${item.id}</span>
+                            <span class="text-danger">Analyst recommendation: ${item.analystStatus}</span>
+                        </div>
+                        <p class="flagged-item-desc">${item.desc}</p>
+                        <div class="flagged-item-actions">
+                            <button class="flagged-action-btn ${item.status === 'Accepted' ? 'active-accept' : ''}" data-action="accept" data-item-id="${item.id}">Accept Adjustments</button>
+                            <button class="flagged-action-btn ${item.status === 'Rejected' ? 'active-reject' : ''}" data-action="reject" data-item-id="${item.id}">Reject Adjustments</button>
+                        </div>
+                    `;
+                    
+                    const btnAccept = checkCard.querySelector('[data-action="accept"]');
+                    const btnReject = checkCard.querySelector('[data-action="reject"]');
+
+                    btnAccept.addEventListener('click', () => {
+                        item.status = 'Accepted';
+                        btnAccept.classList.add('active-accept');
+                        btnReject.classList.remove('active-reject');
+                    });
+
+                    btnReject.addEventListener('click', () => {
+                        item.status = 'Rejected';
+                        btnReject.classList.add('active-accept');
+                        btnAccept.classList.remove('active-accept');
+                        btnReject.classList.add('active-reject');
+                    });
+
+                    flaggedItemsContainer.appendChild(checkCard);
+                });
+
+                btnApprove.onclick = handleApproveAudit;
+                btnReject.onclick = handleRejectAudit;
+
+            } else {
+                pendingActionsSection.classList.add('hide');
+                completedViewSection.classList.remove('hide');
+
+                detailsCompletedDate.textContent = contract.completedDate;
+                
+                if (contract.reviewItems.some(i => i.status === 'Rejected')) {
+                    detailsSmeDecision.textContent = 'Returned / Rejected';
+                    detailsSmeDecision.className = 'text-danger';
+                } else {
+                    detailsSmeDecision.textContent = 'Approved Audit';
+                    detailsSmeDecision.className = 'text-success';
+                }
+
+                detailsSmeRemarksView.textContent = contract.smeRemarks || "No comments entered.";
+
+                completedItemsContainer.innerHTML = '';
+                contract.reviewItems.forEach((item) => {
+                    const row = document.createElement('div');
+                    row.className = 'flagged-item';
+                    row.innerHTML = `
+                        <div class="flagged-item-header">
+                            <span>Check item #${item.id}</span>
+                            <span class="${item.status === 'Accepted' ? 'text-success' : 'text-danger'}">Status: ${item.status}</span>
+                        </div>
+                        <p class="flagged-item-desc">${item.desc}</p>
+                    `;
+                    completedItemsContainer.appendChild(row);
+                });
+            }
+
+            detailsOverlay.classList.add('open');
+        }
+
+        // PDF renderer canvas mockup
+        function updateSimulatedPDF(contract) {
+            const formattedVal = formatCurrency(contract.value);
+            
+            pdfCanvas.innerHTML = `
+                <div class="simulated-pdf-page">
+                    <div class="pdf-header">
+                        <h3>${contract.name.toUpperCase()}</h3>
+                        <p class="pdf-meta">IDENTIFICATION ID: ${contract.id} // CONFIDENTIAL CLINICAL AUDIT DOCUMENT</p>
+                    </div>
+                    <div class="pdf-body">
+                        <p><strong>Clinical Services Review Scope:</strong> This document encompasses standard reviews of the clinical services and billing operations. This review validates alignment with standardized coding classifications.</p>
+                        
+                        <div class="highlighted-pdf-block">
+                            <p><strong>Financial & Medical Code Metrics:</strong></p>
+                            <table class="pdf-content-table">
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Value / Status</th>
+                                        <th>Total Audit Volume</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Contract Valuation</td>
+                                        <td><strong>${formattedVal}</strong></td>
+                                        <td>SLA Class: ${contract.complexity}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Assigned Priority</td>
+                                        <td><span class="p-badge-${contract.priority.toLowerCase()}">${contract.priority} Priority</span></td>
+                                        <td>Due Date: ${contract.dueDate}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Audit Review Target</td>
+                                        <td>${contract.medicalCodesReviewed} billing codes</td>
+                                        <td>${contract.reviewItems.length} specific checklist items</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p><strong>Adjudication & Final Review:</strong> Subject Matter Expert (SME) feedback governs all code alterations. Final decisions to accept or reject billing items will update clinical accounting histories accordingly.</p>
+                        <p><strong>Auditing Code Details:</strong></p>
+                        <ul style="margin-left:1.5rem; margin-bottom:1.5rem;">
+                            <li>ICD-10 Diagnostic modifier checks.</li>
+                            <li>Clinical medical necessity thresholds verification.</li>
+                            <li>National Correct Coding Initiative (NCCI) edit validations.</li>
+                        </ul>
+                    </div>
+                    <div class="pdf-footer">
+                        <p>SME Contract Audit framework and billing standards portal.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // SME Action approvals
+        function handleApproveAudit() {
+            const contract = contracts.find(c => c.id === currentSelectedContractId);
+            if (!contract) return;
+
+            const incomplete = contract.reviewItems.some(i => i.status === 'Pending');
+            if (incomplete) {
+                alert("Please set a decision (Accept or Reject) for all flagged review items before submitting.");
+                return;
+            }
+
+            let alteredCount = 0;
+            let valueAlteredSum = 0;
+            contract.reviewItems.forEach(i => {
+                if (i.status === 'Rejected') {
+                    alteredCount += 1;
+                    valueAlteredSum += Math.round((contract.value * 0.08)); 
+                }
+            });
+
+            contract.status = 'Completed';
+            contract.completedDate = new Date().toISOString().split('T')[0];
+            contract.smeRemarks = smeRemarksInput.value.trim() || "Approved by SME Arthur.";
+            contract.medicalCodesAltered = alteredCount;
+            contract.valueAltered = valueAlteredSum;
+
+            alert(`Audit approved successfully for: ${contract.name}`);
+            closeDetailsPanel();
+            
+            updateDashboardStats();
+            renderPendingTable();
+            renderCompletedTable();
+        }
+
+        // SME Action: Reject & return audit
+        function handleRejectAudit() {
+            const contract = contracts.find(c => c.id === currentSelectedContractId);
+            if (!contract) return;
+
+            contract.reviewItems.forEach(i => {
+                if (i.status === 'Pending') i.status = 'Rejected';
+            });
+
+            contract.status = 'Completed';
+            contract.completedDate = new Date().toISOString().split('T')[0];
+            contract.smeRemarks = smeRemarksInput.value.trim() || "Rejected and returned by SME Arthur due to documentation failure.";
+            contract.medicalCodesAltered = contract.reviewItems.length;
+            contract.valueAltered = contract.value;
+
+            alert(`Audit returned/rejected successfully: ${contract.name}`);
+            closeDetailsPanel();
+            
+            updateDashboardStats();
+            renderPendingTable();
+            renderCompletedTable();
+        }
+
+        function closeDetailsPanel() {
+            detailsOverlay.classList.remove('open');
+            currentSelectedContractId = null;
+        }
+
+        // Table sorting implementation
+        let currentSortCol = '';
+        let isAsc = true;
+
+        function setupSorting() {
+            const headers = document.querySelectorAll('.data-table th');
+            headers.forEach(h => {
+                h.addEventListener('click', () => {
+                    const colType = h.getAttribute('data-sort');
+                    const tableId = h.closest('table').id;
+                    
+                    if (currentSortCol === colType) {
+                        isAsc = !isAsc;
+                    } else {
+                        currentSortCol = colType;
+                        isAsc = true;
+                    }
+
+                    sortList(tableId, colType, isAsc);
+                });
+            });
+        }
+
+        function sortList(tableId, col, asc) {
+            const targetStatus = (tableId === 'pending-table') ? 'Pending' : 'Completed';
+            let filteredList = contracts.filter(c => c.status === targetStatus);
+
+            filteredList.sort((a, b) => {
+                let valA = a[col];
+                let valB = b[col];
+
+                if (col === 'sl') {
+                    return asc ? 1 : -1;
+                }
+                if (col === 'name') {
+                    valA = a.name.toLowerCase();
+                    valB = b.name.toLowerCase();
+                }
+
+                if (valA < valB) return asc ? -1 : 1;
+                if (valA > valB) return asc ? 1 : -1;
+                return 0;
+            });
+
+            if (tableId === 'pending-table') {
+                renderPendingTable(filteredList);
+            } else {
+                renderCompletedTable(filteredList);
+            }
+        }
+
+        // Format raw currency values
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+    </script>
+
+    <!-- XpertBot Floating Chatbot -->
+    <button class="xpertbot-toggle" id="xpertbot-toggle" title="Chat with XpertBot">
+        <i class="fas fa-robot"></i>
+    </button>
+
+    <div class="xpertbot-window" id="xpertbot-window">
+        <div class="xpertbot-header">
+            <div class="bot-avatar"><i class="fas fa-robot"></i></div>
+            <div class="bot-info">
+                <h4>XpertBot</h4>
+                <span>SME Contract Assistant</span>
+            </div>
+        </div>
+        <div class="xpertbot-messages" id="xpertbot-messages">
+            <div class="chat-msg bot">Hi! I'm <strong>XpertBot</strong>, your SME contract review assistant. How can I help you today?</div>
+        </div>
+        <div class="xpertbot-suggestions" id="xpertbot-suggestions">
+            <button onclick="askSuggestion(this)">What is my pending audit count?</button>
+            <button onclick="askSuggestion(this)">Show contract summary</button>
+            <button onclick="askSuggestion(this)">How do I approve an audit?</button>
+            <button onclick="askSuggestion(this)">What codes were altered?</button>
+        </div>
+        <div class="xpertbot-input">
+            <input type="text" id="xpertbot-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendXpertMessage()">
+            <button onclick="sendXpertMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // XpertBot Logic
+        const xpertToggle = document.getElementById('xpertbot-toggle');
+        const xpertWindow = document.getElementById('xpertbot-window');
+        const xpertMessages = document.getElementById('xpertbot-messages');
+        const xpertInput = document.getElementById('xpertbot-input');
+        const xpertSuggestions = document.getElementById('xpertbot-suggestions');
+
+        xpertToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            xpertWindow.classList.toggle('open');
+            xpertToggle.classList.toggle('active');
+        });
+
+        // Close chatbot when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!xpertWindow.contains(e.target) && !xpertToggle.contains(e.target)) {
+                xpertWindow.classList.remove('open');
+                xpertToggle.classList.remove('active');
+            }
+        });
+
+        // Prevent clicks inside the chatbot window from closing it
+        xpertWindow.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // Dummy Q&A knowledge base
+        const xpertResponses = {
+            "what is my pending audit count?": `You currently have <strong>${contracts.filter(c => c.status === 'Pending').length} pending audits</strong> awaiting your review. Click on any row in the Pending Audits tab to begin.`,
+            "show contract summary": `Here's a quick summary:<br>• Total Contracts: <strong>${contracts.length}</strong><br>• Pending: <strong>${contracts.filter(c => c.status === 'Pending').length}</strong><br>• Completed: <strong>${contracts.filter(c => c.status === 'Completed').length}</strong><br>• Total Value: <strong>${formatCurrency(contracts.reduce((s, c) => s + c.value, 0))}</strong>`,
+            "how do i approve an audit?": "To approve an audit:<br>1. Go to the <strong>Pending Audits</strong> tab<br>2. Click on a contract row to open the details panel<br>3. Review each line item and mark as Accepted or Rejected<br>4. Add your SME remarks<br>5. Click <strong>Approve & Complete</strong> to finalize.",
+            "what codes were altered?": `Based on completed reviews, medical codes were altered in cases where documentation didn't support the billed procedure. The most common alterations involve CPT code mismatches and upcoding corrections.`,
+            "what is the total value at risk?": `The total value across all pending contracts is <strong>${formatCurrency(contracts.filter(c => c.status === 'Pending').reduce((s, c) => s + c.value, 0))}</strong>. Final altered values are determined after SME review.`,
+            "who is the assigned sme?": "The current assigned SME is <strong>Dr. Arthur Morgan</strong>, specializing in medical coding compliance and contract auditing.",
+            "what is xpertbot?": "I'm <strong>XpertBot</strong>, an AI-powered assistant designed to help SMEs navigate the contract review portal. I can answer questions about audits, contract statuses, review workflows, and more. I'll be connected to the full system soon!",
+            "help": "Here are some things I can help with:<br>• Pending audit counts<br>• Contract summaries<br>• Approval workflows<br>• Altered code information<br>• General portal navigation<br><br>Just type your question or click a suggestion!"
+        };
+
+        function getXpertResponse(userMsg) {
+            const lower = userMsg.toLowerCase().trim();
+            
+            // Check for exact or partial matches
+            for (const [key, value] of Object.entries(xpertResponses)) {
+                if (lower.includes(key) || key.includes(lower)) {
+                    return value;
+                }
+            }
+
+            // Keyword-based fallback
+            if (lower.includes('pending')) return xpertResponses["what is my pending audit count?"];
+            if (lower.includes('summary') || lower.includes('total')) return xpertResponses["show contract summary"];
+            if (lower.includes('approve') || lower.includes('how')) return xpertResponses["how do i approve an audit?"];
+            if (lower.includes('alter') || lower.includes('code')) return xpertResponses["what codes were altered?"];
+            if (lower.includes('value') || lower.includes('risk')) return xpertResponses["what is the total value at risk?"];
+            if (lower.includes('sme') || lower.includes('assigned')) return xpertResponses["who is the assigned sme?"];
+            if (lower.includes('help')) return xpertResponses["help"];
+
+            // Default fallback
+            return "I'm not connected to the live system yet, so I can only answer basic questions. Try asking about pending audits, contract summaries, or the approval workflow. Type <strong>help</strong> to see what I can do!";
+        }
+
+        function addBotMessage(text) {
+            // Show typing indicator
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.innerHTML = '<span></span><span></span><span></span>';
+            xpertMessages.appendChild(typing);
+            xpertMessages.scrollTop = xpertMessages.scrollHeight;
+
+            setTimeout(() => {
+                typing.remove();
+                const msg = document.createElement('div');
+                msg.className = 'chat-msg bot';
+                msg.innerHTML = text;
+                xpertMessages.appendChild(msg);
+                xpertMessages.scrollTop = xpertMessages.scrollHeight;
+            }, 800 + Math.random() * 400);
+        }
+
+        function addUserMessage(text) {
+            const msg = document.createElement('div');
+            msg.className = 'chat-msg user';
+            msg.textContent = text;
+            xpertMessages.appendChild(msg);
+            xpertMessages.scrollTop = xpertMessages.scrollHeight;
+        }
+
+        function sendXpertMessage() {
+            const text = xpertInput.value.trim();
+            if (!text) return;
+
+            addUserMessage(text);
+            xpertInput.value = '';
+
+            const response = getXpertResponse(text);
+            addBotMessage(response);
+
+            // Hide suggestions after first interaction
+            xpertSuggestions.style.display = 'none';
+        }
+
+        function askSuggestion(btn) {
+            const text = btn.textContent;
+            addUserMessage(text);
+
+            const response = getXpertResponse(text);
+            addBotMessage(response);
+
+            xpertSuggestions.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
